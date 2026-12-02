@@ -1,5 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { INSTRUCTIONS } from "./instructions.js";
 import { KilkayaApiError, KilkayaClient } from "./kilkaya.js";
 
 export interface ServerConfig {
@@ -65,7 +66,7 @@ export function buildServer(config: ServerConfig): McpServer {
     queryTimeoutMs: config.queryTimeoutMs,
   });
 
-  const server = new McpServer({ name: "kilkaya", version: "0.1.0" });
+  const server = new McpServer({ name: "kilkaya", version: "0.2.0" }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
     "kilkaya_query",
@@ -73,7 +74,9 @@ export function buildServer(config: ServerConfig): McpServer {
       title: "Run Kilkaya analytics query",
       description:
         "Run a query against the Kilkaya analytics API (POST /api/query). " +
-        "Returns data in JSON:API format. Use kilkaya_list_schemas first to discover " +
+        "Returns data in JSON:API format. ALWAYS filter by brand (domain = express.de | ksta.de | rundschau-online.de | gladbachlive.de; " +
+        "homepage: url = www.<domain> exactly, no wildcard) and follow the server instructions (Berlin time, dateto inclusive, " +
+        "never sum unique users or average percentages, Kilkaya is not Adobe). Use kilkaya_list_schemas first to discover " +
         "valid schema names and their fields ('allfields' is the authoritative field list). " +
         "Time fields such as _minute, _day or _month can be added to 'columns' to split the " +
         "result by time (e.g. per day). Long-running queries are polled automatically; if the " +
