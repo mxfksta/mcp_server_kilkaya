@@ -66,7 +66,7 @@ export function buildServer(config: ServerConfig): McpServer {
     queryTimeoutMs: config.queryTimeoutMs,
   });
 
-  const server = new McpServer({ name: "kilkaya", version: "0.2.0" }, { instructions: INSTRUCTIONS });
+  const server = new McpServer({ name: "kilkaya", version: "0.2.1" }, { instructions: INSTRUCTIONS });
 
   server.registerTool(
     "kilkaya_query",
@@ -74,7 +74,8 @@ export function buildServer(config: ServerConfig): McpServer {
       title: "Run Kilkaya analytics query",
       description:
         "Run a query against the Kilkaya analytics API (POST /api/query). " +
-        "Returns data in JSON:API format. ALWAYS filter by brand (domain = express.de | ksta.de | rundschau-online.de | gladbachlive.de; " +
+        "Returns data in JSON:API format. ALWAYS filter by brand (website only, the default: url like www.<domain>*; domain = express.de | ksta.de | " +
+        "rundschau-online.de | gladbachlive.de counts website AND app together; app only: url like app*.<domain>*; " +
         "homepage: url = www.<domain> exactly, no wildcard) and follow the server instructions (Berlin time, dateto inclusive, " +
         "never sum unique users or average percentages, Kilkaya is not Adobe). Use kilkaya_list_schemas first to discover " +
         "valid schema names and their fields ('allfields' is the authoritative field list). " +

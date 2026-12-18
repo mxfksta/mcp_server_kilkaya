@@ -1,13 +1,19 @@
 /**
  * Instructions sent to every MCP client on initialize (claude.ai, Claude Code, Langdock …), so the
  * rules travel with the connector instead of living in one project's knowledge file.
- * Source: claude-connectors/kilkaya/kilkaya-wissen.md (verified against the Kilkaya API, 2026-12-01).
+ * Source: claude-connectors/kilkaya/kilkaya-wissen.md (verified against the Kilkaya API, 2026-12-01; web/app rule 2026-12-17).
  * Keep it short: clients put it into the model context on every conversation.
  */
-export const INSTRUCTIONS = `Kilkaya = Echtzeit-Content-Analytics der Nachrichtenportale von KStA Medien (Web). Regeln:
+export const INSTRUCTIONS = `Kilkaya = Echtzeit-Content-Analytics der Nachrichtenportale von KStA Medien (Web und Apps). Regeln:
 
 1. IMMER nach Marke filtern, sonst mischt Kilkaya alle Portale und Rauschen (Übersetzungsproxys).
-   Ganze Website: Filter domain = express.de | ksta.de | rundschau-online.de | gladbachlive.de.
+   ACHTUNG Web und App: domain = ksta.de | express.de | rundschau-online.de zählt Website UND App zusammen
+   (App-Seiten liegen unter app.<domain> und app2.<domain>; KStA seit 8.7.2025, rund 11–13 % der Aufrufe; Express seit
+   Mai 2025, rund 5 %; Rundschau rund 5 %; gladbachlive.de hat keine App). Deshalb je nach Frage filtern:
+   nur Website (Standard, auch für jeden Vergleich mit Adobe): url like www.ksta.de*
+   nur App: url like app*.ksta.de*      Web und App zusammen: domain = ksta.de
+   In der Antwort immer sagen, was gezählt ist. Vergleiche über den App-Start hinweg (KStA vor/nach Juli 2025) nie mit
+   domain allein: Das täuscht Wachstum vor.
    Startseite (z. B. für Klickrate): Filter url = www.express.de | www.ksta.de | www.rundschau-online.de |
    www.gladbachlive.de, exakt OHNE Platzhalter (mit * zählen alle Unterseiten mit).
    Ressort: Filter section (z. B. koeln, sport, politik); Ressortseite selbst: exakte url, z. B. www.ksta.de/koeln.
@@ -22,8 +28,8 @@ export const INSTRUCTIONS = `Kilkaya = Echtzeit-Content-Analytics der Nachrichte
    limit Zeilen, ist es vermutlich abgeschnitten – das sagen.
 5. Unique-Werte (autouniqueusers, autoactiveusers) nie summieren: für einen Zeitraum direkt über den Zeitraum abfragen.
    Prozentwerte (CR, ACR, FA, quickExit, consumeRatio) nie selbst mitteln: für eine andere Ebene neu abfragen.
-6. Kilkaya ist nicht Adobe: andere Zählung, Bot-Filter, Consent-Logik. Kilkaya-Pageviews liegen über Adobe
-   event1 (Ende Okt. 2026: ksta.de +11–18 %, express.de +4–6 %, rundschau-online.de +4–9 %). Nie mischen
+6. Kilkaya ist nicht Adobe: andere Zählung, Bot-Filter, Consent-Logik. Nur Website liegt Kilkaya
+   1–3 % über Adobe event1 (Dez. 2026); mit domain-Filter sind es wegen der App bei ksta.de 11–18 %. Nie mischen
    oder addieren, immer „laut Kilkaya“ dazusagen. Für Reichweiten-Reporting ist Adobe Standard; Kilkaya ist
    erste Wahl für Klickraten/Teaser-Klicks, Live-Daten und Lese-Engagement.
 7. Feste Definitionen: SEO-Traffic = referer in (google search, google news, google discover,
